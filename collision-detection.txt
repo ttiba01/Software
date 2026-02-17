@@ -1,0 +1,127 @@
+#include <GL/glut.h>
+
+class Rect {
+public:
+    Rect(float left, float right, float top, float bottom) {
+        this->left = left;
+        this->right = right;
+        this->top = top;
+        this->bottom = bottom;
+    }
+
+    void draw(float red = 0.0, float green = 0.0, float blue = 0.0) {
+        glColor3f(red, green, blue);
+        glBegin(GL_POLYGON);
+            glVertex2f(left, top);
+            glVertex2f(left, bottom);
+            glVertex2f(right, bottom);
+            glVertex2f(right, top);
+        glEnd();
+    }
+
+    void moveLeft() {
+        left = left - 0.05;
+        right = right - 0.05;
+    }
+
+    void moveRight() {
+        left = left + 0.05;
+        right = right + 0.05;
+    }
+
+    void moveUp() {
+        top = top + 0.05;
+        bottom = bottom + 0.05;
+    }
+
+    void moveDown() {
+        top = top - 0.05;
+        bottom = bottom - 0.05;
+    }
+
+    bool checkCollision(Rect player) {
+        if(player.right < left) return false;
+        if(player.left > right) return false;
+        if(player.top < bottom) return false;
+        if(player.bottom > top) return false;
+
+        return true;
+    }
+
+public:
+    float left;
+    float right;
+    float top;
+    float bottom;
+};
+
+Rect obstacle1(-0.2, 0.2, 0.2, -0.2);
+Rect obstacle2(-0.8, -0.4, 0.4, 0.8);
+Rect player(0.6, 0.8, 0.8, 0.6);
+
+void display()
+{
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    obstacle1.draw(0.9, 0, 0);
+    obstacle2.draw(0.9, 0, 0);
+    player.draw(0, 0, 0.9);
+
+    glutSwapBuffers();
+}
+
+void keyboardInput(unsigned char key, int x, int y) {
+    if(key == 'a') {
+        if(
+           !obstacle1.checkCollision(player) &&
+           !obstacle2.checkCollision(player)) {
+            player.moveLeft();
+        }
+        else {
+            player.moveRight();
+        }
+    }
+    if(key == 'd') {
+        if(
+           !obstacle1.checkCollision(player) &&
+           !obstacle2.checkCollision(player)) {
+            player.moveRight();
+        }
+        else {
+            player.moveLeft();
+        }
+    }
+    if(key == 'w') {
+        if(
+           !obstacle1.checkCollision(player) &&
+           !obstacle2.checkCollision(player)) {
+            player.moveUp();
+        }
+        else {
+            player.moveDown();
+        }
+    }
+    if(key == 's') {
+        if(
+           !obstacle1.checkCollision(player) &&
+           !obstacle2.checkCollision(player)) {
+            player.moveDown();
+        }
+        else {
+            player.moveUp();
+        }
+    }
+    glutPostRedisplay();
+}
+
+int main(int argc, char** argv)
+{
+    glutInit(&argc, argv);
+    glutInitWindowSize(500, 500);
+    glutCreateWindow("OpenGL 64bit");
+    glutDisplayFunc(display);
+    glutKeyboardFunc(keyboardInput);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glutMainLoop();
+    return 0;
+}
